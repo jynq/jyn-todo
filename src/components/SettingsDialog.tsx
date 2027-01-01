@@ -1,19 +1,11 @@
 import { showSignIn, signOut, useAccount } from '../account/account-store'
 import { supabase } from '../account/supabase'
-import { useTranslate, type TranslationKey } from '../i18n/translate'
-import { useSync, type SyncStatus } from '../sync/sync-service'
+import { useTranslate } from '../i18n/translate'
+import { useSync } from '../sync/sync-service'
 import { AppVersion } from './AppVersion'
 import { Dialog } from './Dialog'
 import { LanguageSelect } from './LanguageSelect'
-
-const statusKeys: Record<SyncStatus, TranslationKey> = {
-  local: 'syncLocal',
-  running: 'syncRunning',
-  saved: 'syncSaved',
-  offline: 'syncOffline',
-  denied: 'syncDenied',
-  failed: 'syncFailed',
-}
+import { statusKeys } from './sync-status'
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const translate = useTranslate()

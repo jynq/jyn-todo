@@ -33,9 +33,7 @@ export async function synchronize(remote: Remote) {
       confirmRows(table, batch, stored)
     }
   }
-  for (const table of tableNames) {
-    const rows = await remote.pull(table)
-    if (!isCurrent()) return
-    receiveRows(table, rows)
-  }
+  const pulled = await Promise.all(tableNames.map((table) => remote.pull(table)))
+  if (!isCurrent()) return
+  tableNames.forEach((table, index) => receiveRows(table, pulled[index]))
 }

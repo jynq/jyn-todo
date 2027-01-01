@@ -20,6 +20,7 @@ export const LeftIcon = createIcon(<path d="m15 6-6 6 6 6" />)
 export const RightIcon = createIcon(<path d="m9 6 6 6-6 6" />)
 export const TrashIcon = createIcon(<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />)
 export const RestoreIcon = createIcon(<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />)
+export const RefreshIcon = createIcon(<path d="M19 12a7 7 0 1 1-2-4.9M17 3v4.5h-4.5" />)
 export const SettingsIcon = createIcon(<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" />)
 export const ThemeIcon = createIcon(
   <>

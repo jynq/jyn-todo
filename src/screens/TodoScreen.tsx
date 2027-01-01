@@ -20,6 +20,7 @@ import { CategoryNav } from '../components/CategoryNav'
 import { Header } from '../components/Header'
 import { SettingsIcon } from '../components/icons'
 import { NoticeToast } from '../components/NoticeToast'
+import { PullToRefresh } from '../components/PullToRefresh'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { TaskEditor } from '../components/TaskEditor'
 import { TaskList } from '../components/TaskList'
@@ -103,6 +104,7 @@ export function TodoScreen() {
         </p>
       )}
       <div className="layout">
+        <PullToRefresh />
         <DndContext
           sensors={sensors}
           collisionDetection={detectCollision}
