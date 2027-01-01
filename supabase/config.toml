@@ -1,0 +1,19 @@
+project_id = "jyn-todo"
+
+[api]
+schemas = ["public", "jyn_todo"]
+max_rows = 1000
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = false
+minimum_password_length = 10
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
