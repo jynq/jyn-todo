@@ -7,7 +7,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 export const supabase =
   url && anonKey
     ? createClient(url, anonKey, {
-        db: { schema: 'jyn_todo' },
+        db: { schema: 'jyn_todo', retry: false }, // the sync service tries again by itself
         auth: { detectSessionInUrl: false, storageKey: 'jyn-todo-session' },
       })
     : null

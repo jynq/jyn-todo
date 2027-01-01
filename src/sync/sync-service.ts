@@ -10,13 +10,17 @@ export const useSync = create<{ status: SyncStatus; loaded: boolean }>(() => ({ 
 
 let running: Promise<void> | null = null
 let again = false
+let lastActivity = 0
 
 async function runSync() {
   do {
     again = false
-    useSync.setState({ status: 'running' })
+    // Regular checks stay silent, only sending is shown.
+    if (Object.keys(useData.getState().pending).length > 0) useSync.setState({ status: 'running' })
+    const before = useData.getState().tables
     try {
       await synchronize(supabaseRemote)
+      if (useData.getState().tables !== before) lastActivity = Date.now()
       useSync.setState({ status: 'saved', loaded: true })
     } catch (error) {
       useSync.setState({ status: error instanceof RemoteError ? error.reason : 'failed', loaded: true })
@@ -34,32 +38,58 @@ export function requestSync(): Promise<void> {
   return running
 }
 
-const changeDelay = 800
-const refreshInterval = 60_000
+const changeDelay = 300
 
-/** There is no live channel, so changes of other devices are fetched on return and every minute. */
+/** Checks often while the app is in use, rarely when it only lies open or the server cannot be reached. */
+export function pickRefreshDelay(status: SyncStatus, idleTime: number) {
+  if (status === 'offline' || status === 'denied' || status === 'failed') return 30_000
+  return idleTime < 5 * 60_000 ? 3000 : 60_000
+}
+
+/** There is no live channel, so changes of other devices are fetched regularly and on return. */
 export function startSync() {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const refresh = () => {
-    if (document.visibilityState === 'visible') void requestSync()
+  let changeTimer: ReturnType<typeof setTimeout> | undefined
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  let stopped = false
+  const getDelay = () => pickRefreshDelay(useSync.getState().status, Date.now() - lastActivity)
+
+  const refresh = async () => {
+    clearTimeout(refreshTimer)
+    if (stopped || document.visibilityState !== 'visible') return
+    await requestSync()
+    clearTimeout(refreshTimer)
+    if (!stopped) refreshTimer = setTimeout(() => void refresh(), getDelay())
+  }
+  const returnToApp = () => {
+    lastActivity = Date.now()
+    void refresh()
+  }
+  const noteActivity = () => {
+    const delayBefore = getDelay()
+    lastActivity = Date.now()
+    if (getDelay() < delayBefore) void refresh()
   }
   const stopListening = onLocalChange(() => {
-    clearTimeout(timer)
-    timer = setTimeout(() => void requestSync(), changeDelay)
+    clearTimeout(changeTimer)
+    changeTimer = setTimeout(() => void requestSync(), changeDelay)
   })
-  const interval = setInterval(refresh, refreshInterval)
-  document.addEventListener('visibilitychange', refresh)
-  window.addEventListener('focus', refresh)
-  window.addEventListener('online', refresh)
+  document.addEventListener('visibilitychange', returnToApp)
+  window.addEventListener('focus', returnToApp)
+  window.addEventListener('online', returnToApp)
+  window.addEventListener('pointerdown', noteActivity)
+  window.addEventListener('keydown', noteActivity)
   useSync.setState({ status: 'running', loaded: Object.keys(useData.getState().tables.tasks).length > 0 })
-  void requestSync()
+  returnToApp()
   return () => {
-    clearTimeout(timer)
-    clearInterval(interval)
+    stopped = true
+    clearTimeout(changeTimer)
+    clearTimeout(refreshTimer)
     stopListening()
-    document.removeEventListener('visibilitychange', refresh)
-    window.removeEventListener('focus', refresh)
-    window.removeEventListener('online', refresh)
+    document.removeEventListener('visibilitychange', returnToApp)
+    window.removeEventListener('focus', returnToApp)
+    window.removeEventListener('online', returnToApp)
+    window.removeEventListener('pointerdown', noteActivity)
+    window.removeEventListener('keydown', noteActivity)
     useSync.setState({ status: 'local', loaded: true })
   }
 }
