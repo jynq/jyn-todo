@@ -81,6 +81,12 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .head h1 { font-size: 24px; flex: 1; }
 .category-name input { border-color: transparent; background: none; font: 700 1em var(--heading-font); padding: 4px 6px; margin-left: -7px; text-overflow: ellipsis; }
 .category-name input:hover { border-color: var(--border); }
+@media (max-width: 719.98px) {
+  .head { flex-wrap: wrap; }
+  .head .category-name { flex: 1 0 100%; }
+  .category-name + .icon-button { margin-left: -12px; }
+  .head .sorting { margin-left: auto; }
+}
 .sorting { width: auto; flex: none; border-color: transparent; background: none; color: var(--muted); font-size: 14px; padding: 12px 4px; max-width: 42%; text-overflow: ellipsis; }
 .rows { flex: 1; overflow: hidden auto; padding: 4px 10px 16px; order: 1; }
 .add { order: 2; display: flex; gap: 8px; padding: 10px 16px calc(10px + var(--safe-bottom)); border-top: 1px solid var(--border); }
